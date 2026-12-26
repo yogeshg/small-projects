@@ -4,6 +4,7 @@ import sys
 
 
 from views import VerticalStack
+from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI
 
 
 class App:
@@ -26,10 +27,6 @@ class App:
 
   def start_zones(self):
     self.H, self.W = 40, 80
-    self._FEEDBACK_H = 2
-    self._INVADER_H = 30
-    self._SHIELD_H = 4
-    self._PLAYER_H = 4
     self.APP_Y, self.APP_X = curses.LINES, curses.COLS
     if self.APP_Y < self.H or self.APP_X < self.W:
       raise ValueError(f"Cannot start app without at least {self.H}x{self.W}, found {self.APP_Y}x{self.APP_X}")
@@ -43,7 +40,21 @@ class App:
 
     self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
 
-    # self.stdscr.refresh()
+    hydra_row = Sprite.empty(height=5, width=1)
+    for _ in range(8):
+      hydra_row = hydra_row.rcat(HYDRA, pad=1)
+    hydra_row = hydra_row.rcat(Sprite.empty(height=5, width=1))
+
+    yeti_row = Sprite.empty(height=5, width=1)
+    for _ in range(8):
+      yeti_row = yeti_row.rcat(YETI, pad=1)
+    yeti_row = yeti_row.rcat(Sprite.empty(height=5, width=1))
+
+    for (i,row) in enumerate(hydra_row._arr):
+      self._invaders_zone.addstr(1+i,0,row)
+    for (i,row) in enumerate(yeti_row._arr):
+      self._invaders_zone.addstr(7+i,0,row)
+    self._invaders_zone.refresh()
 
   def shutdown(self):
     # end application
