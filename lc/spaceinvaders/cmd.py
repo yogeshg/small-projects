@@ -3,6 +3,8 @@ import time
 import sys
 
 
+from views import VerticalStack
+
 
 class App:
 
@@ -32,31 +34,19 @@ class App:
     if self.APP_Y < self.H or self.APP_X < self.W:
       raise ValueError(f"Cannot start app without at least {self.H}x{self.W}, found {self.APP_Y}x{self.APP_X}")
 
-    self._feedback_zone = curses.newwin(self._FEEDBACK_H, self.W, 0, 0)
-    self._invaders_zone = curses.newwin(self._INVADER_H, self.W, self._FEEDBACK_H, 0)
-    self._shield_zone = curses.newwin(self._SHIELD_H, self.W, self._FEEDBACK_H+self._INVADER_H, 0)
-    self._player_zone = curses.newwin(self._PLAYER_H, self.W, self._FEEDBACK_H+self._INVADER_H+self._SHIELD_H, 0)
-    self._input_zone = curses.newwin(0, self.W, self._FEEDBACK_H+self._INVADER_H+self._SHIELD_H+self._PLAYER_H, 0)
-    self._feedback_zone.box()
-    self._invaders_zone.box()
-    self._shield_zone.box()
-    self._player_zone.box()
-    self._feedback_zone.addstr(0,0,"feedback zone")
-    self._invaders_zone.addstr(0,0,"invaders zone")
-    self._shield_zone.addstr(0,0,"shield zone")
-    self._player_zone.addstr(0,0,"player zone")
-    self._feedback_zone.refresh()
-    self._invaders_zone.refresh()
-    self._shield_zone.refresh()
-    self._player_zone.refresh()
-    self._input_zone.refresh()
+    vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
+    vstack.add(height=2, name="feedback zone")
+    vstack.add(height=30, name="invader zone")
+    vstack.add(height=4, name="shield zone")
+    vstack.add(height=3, name="player zone")
 
-    # self.stdscr.addstr(0, 0, "welcome")
+
+    self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
+
     # self.stdscr.refresh()
 
   def shutdown(self):
     # end application
-    # time.sleep(3)
     curses.nocbreak()
     self.stdscr.keypad(False)
     curses.echo()
@@ -68,7 +58,7 @@ def main():
     with App() as a:
       while True:
         # time.sleep(1)
-        c = a._input_zone.getkey()
+        c = a._feedback_zone.getkey()
         if c == 'q':
           break  # Exit the while loop
   except Exception as ex:
