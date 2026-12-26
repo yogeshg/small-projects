@@ -9,6 +9,8 @@ from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI
 
 class App:
 
+  INVADER_FREQ = 0.03
+
   def __enter__(self):
     self.startup()
     self.start_zones()
@@ -40,6 +42,8 @@ class App:
 
     self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
 
+  def draw_invaders(self, step:int):
+    self._invaders_zone.clear()
     hydra_row = Sprite.empty(height=5, width=1)
     for _ in range(8):
       hydra_row = hydra_row.rcat(HYDRA, pad=1)
@@ -50,11 +54,20 @@ class App:
       yeti_row = yeti_row.rcat(YETI, pad=1)
     yeti_row = yeti_row.rcat(Sprite.empty(height=5, width=1))
 
+    dy, dx = self._step_to_dydx(step)
     for (i,row) in enumerate(hydra_row._arr):
-      self._invaders_zone.addstr(1+i,0,row)
+      self._invaders_zone.addstr(1+i+dy,0+dx,row)
     for (i,row) in enumerate(yeti_row._arr):
-      self._invaders_zone.addstr(7+i,0,row)
+      self._invaders_zone.addstr(7+i+dy,0+dx,row)
     self._invaders_zone.refresh()
+
+
+  def _step_to_dydx(self, step):
+    num_double_rows = step//60
+    step = step%60
+    if step < 30:
+      return num_double_rows*2, step
+    return 1+num_double_rows*2, 60-step
 
   def shutdown(self):
     # end application
@@ -64,13 +77,24 @@ class App:
     curses.endwin()
 
 
+
+
 def main():
   try:
     with App() as a:
+      a._feedback_zone.nodelay(True)
+      step = 0
+      a.draw_invaders(step=step)
+      last_draw = time.time()
       while True:
-        # time.sleep(1)
-        c = a._feedback_zone.getkey()
-        if c == 'q':
+        c = a._feedback_zone.getch()
+        if c == -1:
+          if time.time() > last_draw + a.INVADER_FREQ:
+            step += 1
+            a.draw_invaders(step=step)
+            last_draw = time.time()
+          continue
+        if c == ord('q'):
           break  # Exit the while loop
   except Exception as ex:
     print(f"app saw exception: {ex}")
