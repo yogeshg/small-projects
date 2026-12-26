@@ -4,7 +4,7 @@ import sys
 
 
 from views import VerticalStack
-from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI
+from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER
 
 
 class App:
@@ -41,6 +41,21 @@ class App:
 
 
     self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
+
+  def draw_player(self, pos:int):
+    self._player_zone.clear()
+    max_pos = self.W - PLAYER.width
+    min_pos = (0-max_pos)//2
+    max_pos = (max_pos)//2
+    if pos < min_pos:
+      pos = min_pos
+    if pos > max_pos:
+      pos = max_pos
+    player = PLAYER.lpad(pos-min_pos).rpad(max_pos-pos)
+    for (i,row) in enumerate(player._arr):
+      self._player_zone.addstr(i,0,row)
+    self._player_zone.refresh()
+    return pos
 
   def draw_invaders(self, step:int):
     self._invaders_zone.clear()
@@ -84,6 +99,7 @@ def main():
     with App() as a:
       a._feedback_zone.nodelay(True)
       step = 0
+      pos = a.draw_player(0)
       a.draw_invaders(step=step)
       last_draw = time.time()
       while True:
@@ -94,6 +110,10 @@ def main():
             a.draw_invaders(step=step)
             last_draw = time.time()
           continue
+        if c == ord('a'):
+          pos = a.draw_player(pos-1)
+        if c == ord('d'):
+          pos = a.draw_player(pos+1)
         if c == ord('q'):
           break  # Exit the while loop
   except Exception as ex:
