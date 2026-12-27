@@ -106,6 +106,8 @@ class Controller:
             self._bullets[i].dy -= 1
         while len(self._bullets) and self._bullets[0].dy <= -self.bullet_range:
             self._bullets.pop(0)
+        # TODO: detect collisions with bbox of hostiles
+        # pop projectiles, decrease health and may be pop hostiles
 
     def iter_bullets(self):
         for i in range(len(self._bullets)):
