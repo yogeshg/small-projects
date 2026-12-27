@@ -44,7 +44,10 @@ class App:
     self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
 
   def render(self):
-    pass
+    self.draw_feedback()
+    self.draw_invaders()
+    self.draw_shield()
+    self.draw_player()
 
   def draw_player(self):
     self._player_zone.clear()
@@ -86,6 +89,10 @@ class App:
     draw(yeti_row, self._invaders_zone, 7+dy, dx)
     self._invaders_zone.refresh()
 
+  def draw_feedback(self):
+    y = self.W - 10
+    self._feedback_zone.addstr(0,y,f"{self.controller.step:10}")
+    self._feedback_zone.refresh()
 
   def _step_to_dydx(self, step):
     num_double_rows = step//60
@@ -109,24 +116,23 @@ def main():
   try:
     with App(controller=controller) as a:
       a._feedback_zone.nodelay(True)
-      a.draw_shield()
-      a.draw_player()
-      a.draw_invaders()
+      a.render()
       while True:
-        c = a._feedback_zone.getch()
+        input_char = a._feedback_zone.getch()
         stepped = controller.maybe_step()
-        if c == -1 and stepped:
-          a.draw_invaders()
-        elif c == ord('a'):
+        if input_char == ord('a'):
           controller.pos -= 1
-          a.draw_player()
-        elif c == ord('d'):
+        elif input_char == ord('d'):
           controller.pos += 1
-          a.draw_player()
-        elif c == ord(' '):
-          a.start_shooting()
-        elif c == ord('q'):
+        elif input_char == ord(' '):
+          controller.trigger_bullet()
+        elif stepped:
+          pass
+        elif input_char == ord('q'):
           break  # Exit the while loop
+        else: # no useful input_char or time step
+          continue # do not process further
+        a.render()
   except Exception as ex:
     print(f"app saw exception: {ex}")
     sys.exit(1)
