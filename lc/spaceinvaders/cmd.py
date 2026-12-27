@@ -41,6 +41,8 @@ class App:
         max_pos = (max_pos) // 2
         self.ct.max_pos = max_pos
         self.ct.min_pos = min_pos
+        self.ct.bullet_range = self.H - 2
+        self.ct.bullet_init = -2
 
         vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
         vstack.add(height=2, name="feedback zone")
@@ -63,20 +65,23 @@ class App:
         self.draw_shield()
         self.draw_player()
         self.draw_bullets()
+        self._feedback_zone.refresh()
         self._invaders_zone.refresh()
         self._shield_zone.refresh()
+        self._player_zone.refresh()
 
     def draw_bullets(self):
         self._bullets_zone.clear()
         for _, x, dy in self.ct.iter_bullets():
             self._bullets_zone.addstr(self.H + dy - 1, x - self.ct.min_pos, ".")
+        self._bullets_zone.overlay(self._feedback_zone)
         self._bullets_zone.overlay(self._invaders_zone)
         self._bullets_zone.overlay(self._shield_zone)
+        self._bullets_zone.overlay(self._player_zone)
 
     def draw_player(self):
         self._player_zone.clear()
         draw(PLAYER, self._player_zone, 0, self.ct.pos - self.ct.min_pos)
-        self._player_zone.refresh()
 
     def draw_shield(self):
         self._shield_zone.clear()
@@ -107,7 +112,6 @@ class App:
     def draw_feedback(self):
         y = self.W - 10
         self._feedback_zone.addstr(0, y, f"{self.ct.step:10}")
-        self._feedback_zone.refresh()
 
     def _step_to_dydx(self, step):
         num_double_rows = step // 60

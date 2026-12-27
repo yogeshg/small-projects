@@ -45,8 +45,9 @@ class Sprite:
 
 
 PLAYER = Sprite(r"""
-/\
-└┘
+ △ 
+/ \
+└-┘
 """)
 
 SHIELD = Sprite(r"""
