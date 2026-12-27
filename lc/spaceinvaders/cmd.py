@@ -4,7 +4,18 @@ from dataclasses import dataclass
 import traceback
 
 from views import VerticalStack, draw
-from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER, SHIELD
+from sprites import (
+    Sprite,
+    BANSHEE,
+    CERBERUS,
+    HYDRA,
+    YETI,
+    PLAYER,
+    HYDRA_BY_HEALTH,
+    YETI_BY_HEALTH,
+    SHIELD_BY_HEALTH,
+    SHIELD,
+)
 from controller import Controller
 
 
@@ -14,6 +25,11 @@ class App:
     ct: Controller
 
     _SPRITES = {"hydra": HYDRA, "yeti": YETI, "shield": SHIELD}
+    _SPRITES_BY_HEALTH = {
+        "hydra": HYDRA_BY_HEALTH,
+        "yeti": YETI_BY_HEALTH,
+        "shield": SHIELD_BY_HEALTH,
+    }
 
     def __enter__(self):
         self.startup()
@@ -83,13 +99,15 @@ class App:
 
     def draw_invaders(self):
         self._invaders_zone.clear()
-        for i, kind, y, x in self.ct.iter_hostiles():
-            sprite = self._SPRITES[kind]
+        for i, kind, y, x, pct in self.ct.iter_hostiles():
+            # sprite = self._SPRITES[kind]
+            idx = int((1 - pct) * len(self._SPRITES_BY_HEALTH[kind]))
+            sprite = self._SPRITES_BY_HEALTH[kind][idx]
             draw(sprite, self._invaders_zone, y, x)
 
     def draw_feedback(self):
         y = self.W - 10
-        self._feedback_zone.addstr(0, y, f"{self.ct.step:10}")
+        self._feedback_zone.addstr(0, y, f"{self.ct.score:10}")
 
     def shutdown(self):
         # end application

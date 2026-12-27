@@ -29,9 +29,9 @@ class Hostile(Point2D):
 
     kind: Literal["hydra", "yeti", "shield"]
 
-    _STARTING_HEALTH = {"hydra": 3, "yeti": 3, "shield": 10}
+    _STARTING_HEALTH = {"hydra": 20, "yeti": 20, "shield": 50}
 
-    _HEIGHTS = {"hydra": 5, "yeti": 5, "shield": 3}
+    _HEIGHTS = {"hydra": 3, "yeti": 3, "shield": 3}
 
     _WIDTHS = {"hydra": 5, "yeti": 5, "shield": 5}
 
@@ -39,6 +39,7 @@ class Hostile(Point2D):
         self.health = self._STARTING_HEALTH[self.kind]
         self.height = self._HEIGHTS[self.kind]
         self.width = self._WIDTHS[self.kind]
+        self.reward = 0 if self.kind == "shield" else 1
 
     @property
     def moves(self):
@@ -56,6 +57,7 @@ class Controller:
     step: int
     pos: int
 
+    score: int = 0
     max_pos: int = 100
     min_pos: int = -100
     bullet_start: int = 0
@@ -115,16 +117,20 @@ class Controller:
     def iter_hostiles(self):
         for i in range(len(self._hostiles)):
             h = self._hostiles[i]
-            yield (i, h.kind, h.y, h.x)
+            yield (
+                i,
+                h.kind,
+                h.y,
+                h.x,
+                float(h.health) / Hostile._STARTING_HEALTH[h.kind],
+            )
 
     def trigger_bullet(self):
         x = self.pos - self.min_pos
         self._bullets.append(Projectile(x=x, y=self.bullet_start, dy=self.bullet_dy))
 
     def _step_bullets(self):
-        hits = []
-
-        for i, b in enumerate(self._bullets):
+        for i, b in reversed(list(enumerate(self._bullets))):
             b.y += b.dy
 
             for j, h in enumerate(self._hostiles):
@@ -132,12 +138,12 @@ class Controller:
                     continue
                 h.health -= 1
                 if h.health == 0:
+                    self.score += h.reward
                     self._hostiles.pop(j)
-                hits.append(i)
+                    # TODO: while coming from the side, the last bullet
+                    # does not seem to get popped, investigate that case
+                self._bullets.pop(i)
                 break
-
-        for i in reversed(hits):
-            self._bullets.pop(i)
 
         while len(self._bullets) and self._bullets[0].y == self.bullet_end:
             self._bullets.pop(0)

@@ -44,6 +44,30 @@ class Sprite:
             print(row)
 
 
+_VALID_MASK_CHARS = set("\n 123456789abcdef")
+
+
+def healthify(sprite: Sprite, mask: Sprite):
+    if sprite.height != mask.height or sprite.width != mask.width:
+        raise ValueError(
+            f"mask size {(mask.height,mask.width)} needs to match sprite size {(sprite.height,sprite.width)}"
+        )
+    mask_chars = set(mask.raw)
+    if mask_chars.difference(_VALID_MASK_CHARS):
+        raise ValueError(
+            f"masks can only contain: {_VALID_MASK_CHARS}, found: {mask_chars.difference(_VALID_MASK_CHARS)}"
+        )
+    res = []
+    arr = [[c for c in row] for row in sprite._arr]
+    for c in "0123456789abcdef":
+        for i in range(sprite.height):
+            for j in range(sprite.width):
+                if mask._arr[i][j] == c:
+                    arr[i][j] = " "
+        res.append(Sprite("\n".join(("".join(row) for row in arr))))
+    return res
+
+
 PLAYER = Sprite(r"""
  △ 
 / \
@@ -55,6 +79,14 @@ SHIELD = Sprite(r"""
 ║╔═╗║
 ╚╝ ╚╝
 """)
+SHIELD_BY_HEALTH = healthify(
+    SHIELD,
+    Sprite(r"""
+abcde
+57f86
+12 34
+"""),
+)
 
 BANSHEE = Sprite(r"""
  .-. 
@@ -63,6 +95,16 @@ BANSHEE = Sprite(r"""
  /|\ 
 /___\
 """)
+BANSHEE_BY_HEALTH = healthify(
+    BANSHEE,
+    Sprite(r"""
+ ded 
+bf fc
+ 9fa 
+ 678 
+12345
+"""),
+)
 
 CERBERUS = Sprite(r"""
   (o)
@@ -80,6 +122,17 @@ HYDRA = Sprite(r"""
  / \ 
 """)
 
+HYDRA_BY_HEALTH = healthify(
+    HYDRA,
+    Sprite(r"""
+ 8d9 
+4aeb5
+ 6c7 
+  3  
+ 1 2 
+"""),
+)
+
 YETI = Sprite(r"""
 .---.
 (o o)
@@ -87,3 +140,14 @@ YETI = Sprite(r"""
 /| |\
 /   \
 """)
+
+YETI_BY_HEALTH = healthify(
+    YETI,
+    Sprite(r"""
+bcdcb
+9e ea
+7 e 8
+35 64
+1   2
+"""),
+)
