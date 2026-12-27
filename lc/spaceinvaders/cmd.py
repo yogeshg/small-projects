@@ -1,7 +1,7 @@
 import curses
-import time
 import sys
 from dataclasses import dataclass
+import traceback
 
 from views import VerticalStack, draw
 from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER, SHIELD
@@ -35,6 +35,12 @@ class App:
     if self.APP_Y < self.H or self.APP_X < self.W:
       raise ValueError(f"Cannot start app without at least {self.H}x{self.W}, found {self.APP_Y}x{self.APP_X}")
 
+    max_pos = self.W - PLAYER.width
+    min_pos = (0-max_pos)//2
+    max_pos = (max_pos)//2
+    self.controller.max_pos = max_pos
+    self.controller.min_pos = min_pos
+
     vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
     vstack.add(height=2, name="feedback zone")
     vstack.add(height=30, name="invader zone")
@@ -43,22 +49,27 @@ class App:
 
     self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
 
+    self._bullets_zone = curses.newwin(self.H, self.W, 0, 0)
+
   def render(self):
+    self._invaders_zone.clear()
     self.draw_feedback()
     self.draw_invaders()
     self.draw_shield()
     self.draw_player()
+    self.draw_bullets()
+    self._invaders_zone.refresh()
+
+  def draw_bullets(self):
+    self._bullets_zone.clear()
+    for _, x, dy in self.controller.iter_bullets():
+      self._bullets_zone.addstr(self.H+dy-1,x-self.controller.min_pos,'.')
+    self._bullets_zone.overlay(self._invaders_zone)
+
 
   def draw_player(self):
     self._player_zone.clear()
-    max_pos = self.W - PLAYER.width
-    min_pos = (0-max_pos)//2
-    max_pos = (max_pos)//2
-    if self.controller.pos < min_pos:
-      self.controller.pos = min_pos
-    if self.controller.pos > max_pos:
-      self.controller.pos = max_pos
-    draw(PLAYER, self._player_zone, 0, self.controller.pos-min_pos)
+    draw(PLAYER, self._player_zone, 0, self.controller.pos-self.controller.min_pos)
     self._player_zone.refresh()
 
   def draw_shield(self):
@@ -73,7 +84,6 @@ class App:
     self._shield_zone.refresh()
 
   def draw_invaders(self):
-    self._invaders_zone.clear()
     hydra_row = Sprite.empty(height=5, width=1)
     for _ in range(8):
       hydra_row = hydra_row.rcat(HYDRA, pad=1)
@@ -87,7 +97,6 @@ class App:
     dy, dx = self._step_to_dydx(self.controller.step)
     draw(hydra_row, self._invaders_zone, 1+dy, dx)
     draw(yeti_row, self._invaders_zone, 7+dy, dx)
-    self._invaders_zone.refresh()
 
   def draw_feedback(self):
     y = self.W - 10
@@ -121,9 +130,9 @@ def main():
         input_char = a._feedback_zone.getch()
         stepped = controller.maybe_step()
         if input_char == ord('a'):
-          controller.pos -= 1
+          controller.move_player_left()
         elif input_char == ord('d'):
-          controller.pos += 1
+          controller.move_player_right()
         elif input_char == ord(' '):
           controller.trigger_bullet()
         elif stepped:
@@ -135,6 +144,7 @@ def main():
         a.render()
   except Exception as ex:
     print(f"app saw exception: {ex}")
+    traceback.print_exc()
     sys.exit(1)
   sys.exit(0)
 

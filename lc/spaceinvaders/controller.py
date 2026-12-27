@@ -7,9 +7,12 @@ class Controller:
     step: int
     pos: int
 
+    max_pos: int = 100
+    min_pos: int = -100
     _last_step: int = field(default_factory=time.time)
     _bullet_x: List[int] = field(default_factory=list)
     _bullet_dy: List[int] = field(default_factory=list)
+
     INVADER_FREQ = 0.1
 
     def maybe_step(self):
@@ -35,3 +38,13 @@ class Controller:
     def iter_bullets(self):
         for i in range(len(self._bullet_x)):
             yield (i, self._bullet_x[i], self._bullet_dy[i])
+
+    def move_player_left(self):
+        self.pos -= 1
+        if self.pos < self.min_pos:
+            self.pos = self.min_pos
+
+    def move_player_right(self):
+        self.pos += 1
+        if self.pos > self.max_pos:
+            self.pos = self.max_pos
