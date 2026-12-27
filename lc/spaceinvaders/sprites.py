@@ -45,6 +45,12 @@ PLAYER=Sprite(r'''
 └┘
 ''')
 
+SHIELD=Sprite(r'''
+╔═══╗
+║╔═╗║
+╚╝ ╚╝
+''')
+
 BANSHEE=Sprite(r'''
  .-. 
 (o o)

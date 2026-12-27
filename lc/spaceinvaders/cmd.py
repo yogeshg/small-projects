@@ -4,12 +4,12 @@ import sys
 
 
 from views import VerticalStack
-from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER
+from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER, SHIELD
 
 
 class App:
 
-  INVADER_FREQ = 0.03
+  INVADER_FREQ = 0.1
 
   def __enter__(self):
     self.startup()
@@ -57,6 +57,18 @@ class App:
     self._player_zone.refresh()
     return pos
 
+  def draw_shield(self):
+    self._shield_zone.clear()
+    num_shields = self.W // (2*SHIELD.width)
+    shield_row = SHIELD
+    for _ in range(num_shields-1):
+      shield_row = shield_row.rcat(SHIELD.lpad(SHIELD.width-1))
+    shield_row = shield_row.lpad((self.W - shield_row.width)//2)
+    shield_row = shield_row.rpad(self.W - shield_row.width)
+    for (i,row) in enumerate(shield_row._arr):
+      self._shield_zone.addstr(i,0,row)
+    self._shield_zone.refresh()
+
   def draw_invaders(self, step:int):
     self._invaders_zone.clear()
     hydra_row = Sprite.empty(height=5, width=1)
@@ -99,6 +111,7 @@ def main():
     with App() as a:
       a._feedback_zone.nodelay(True)
       step = 0
+      a.draw_shield()
       pos = a.draw_player(0)
       a.draw_invaders(step=step)
       last_draw = time.time()
