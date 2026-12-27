@@ -13,11 +13,7 @@ class App:
 
     ct: Controller
 
-    _SPRITES = {
-        "hydra": HYDRA,
-        "yeti": YETI,
-        "shield": SHIELD
-    }
+    _SPRITES = {"hydra": HYDRA, "yeti": YETI, "shield": SHIELD}
 
     def __enter__(self):
         self.startup()
@@ -86,7 +82,7 @@ class App:
 
     def draw_invaders(self):
         self._invaders_zone.clear()
-        for (i, kind, y, x) in self.ct.iter_hostiles():
+        for i, kind, y, x in self.ct.iter_hostiles():
             sprite = self._SPRITES[kind]
             draw(sprite, self._invaders_zone, y, x)
 

@@ -10,23 +10,11 @@ class Hostile:
     y: int
     x: int
 
-    _STARTING_HEALTH = {
-        "hydra": 3,
-        "yeti": 3,
-        "shield": 10
-    }
+    _STARTING_HEALTH = {"hydra": 3, "yeti": 3, "shield": 10}
 
-    _HEIGHTS = {
-        "hydra": 5,
-        "yeti": 5,
-        "shield": 3
-    }
+    _HEIGHTS = {"hydra": 5, "yeti": 5, "shield": 3}
 
-    _WIDTHS = {
-        "hydra": 5,
-        "yeti": 5,
-        "shield": 5
-    }
+    _WIDTHS = {"hydra": 5, "yeti": 5, "shield": 5}
 
     def __post_init__(self):
         self.health = self._STARTING_HEALTH[self.kind]
@@ -36,6 +24,7 @@ class Hostile:
     @property
     def moves(self):
         return self.kind != "shield"
+
 
 @dataclass
 class Projectile:
@@ -71,14 +60,14 @@ class Controller:
 
     def init_hostiles(self):
         for i in range(8):
-            self.spawn_hostile("hydra", 2, i*6)
+            self.spawn_hostile("hydra", 2, i * 6)
         for i in range(8):
-            self.spawn_hostile("yeti", 8, i*6)
+            self.spawn_hostile("yeti", 8, i * 6)
         for i in range(8):
-            self.spawn_hostile("shield", 31, 2 + i*10)
+            self.spawn_hostile("shield", 31, 2 + i * 10)
 
     def spawn_hostile(self, kind: Literal["hydra", "yeti", "shield"], start_y, start_x):
-        h = Hostile(kind=kind, y=start_y,x=start_x)
+        h = Hostile(kind=kind, y=start_y, x=start_x)
         self._hostiles.append(h)
 
     def _step_hostiles(self):
@@ -88,11 +77,11 @@ class Controller:
         twodelta = 62
         twodeltaplus2 = 64
 
-        step = (self.step-1) % twodeltaplus2
+        step = (self.step - 1) % twodeltaplus2
         step += 1
         if 0 <= step < deltaplus1:
             dx, dy = 1, 0
-        elif step in (deltaplus1,twodeltaplus2):
+        elif step in (deltaplus1, twodeltaplus2):
             dx, dy = 0, 1
         elif deltaplus2 <= step < twodeltaplus2:
             dx, dy = -1, 0
