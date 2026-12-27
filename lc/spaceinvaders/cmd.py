@@ -1,15 +1,16 @@
 import curses
 import time
 import sys
-
+from dataclasses import dataclass
 
 from views import VerticalStack, draw
 from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER, SHIELD
+from controller import Controller
 
-
+@dataclass
 class App:
 
-  INVADER_FREQ = 0.1
+  controller: Controller
 
   def __enter__(self):
     self.startup()
@@ -40,21 +41,22 @@ class App:
     vstack.add(height=4, name="shield zone")
     vstack.add(height=3, name="player zone")
 
-
     self._feedback_zone, self._invaders_zone, self._shield_zone, self._player_zone = vstack.stack
 
-  def draw_player(self, pos:int):
+  def render(self):
+    pass
+
+  def draw_player(self):
     self._player_zone.clear()
     max_pos = self.W - PLAYER.width
     min_pos = (0-max_pos)//2
     max_pos = (max_pos)//2
-    if pos < min_pos:
-      pos = min_pos
-    if pos > max_pos:
-      pos = max_pos
-    draw(PLAYER, self._player_zone, 0, pos-min_pos)
+    if self.controller.pos < min_pos:
+      self.controller.pos = min_pos
+    if self.controller.pos > max_pos:
+      self.controller.pos = max_pos
+    draw(PLAYER, self._player_zone, 0, self.controller.pos-min_pos)
     self._player_zone.refresh()
-    return pos
 
   def draw_shield(self):
     self._shield_zone.clear()
@@ -67,7 +69,7 @@ class App:
     draw(shield_row, self._shield_zone, 0, 0)
     self._shield_zone.refresh()
 
-  def draw_invaders(self, step:int):
+  def draw_invaders(self):
     self._invaders_zone.clear()
     hydra_row = Sprite.empty(height=5, width=1)
     for _ in range(8):
@@ -79,7 +81,7 @@ class App:
       yeti_row = yeti_row.rcat(YETI, pad=1)
     yeti_row = yeti_row.rcat(Sprite.empty(height=5, width=1))
 
-    dy, dx = self._step_to_dydx(step)
+    dy, dx = self._step_to_dydx(self.controller.step)
     draw(hydra_row, self._invaders_zone, 1+dy, dx)
     draw(yeti_row, self._invaders_zone, 7+dy, dx)
     self._invaders_zone.refresh()
@@ -103,26 +105,26 @@ class App:
 
 
 def main():
+  controller = Controller(step=0, pos=0)
   try:
-    with App() as a:
+    with App(controller=controller) as a:
       a._feedback_zone.nodelay(True)
-      step = 0
       a.draw_shield()
-      pos = a.draw_player(0)
-      a.draw_invaders(step=step)
-      last_draw = time.time()
+      a.draw_player()
+      a.draw_invaders()
       while True:
         c = a._feedback_zone.getch()
-        if c == -1 and time.time() > last_draw + a.INVADER_FREQ:
-          step += 1
-          a.draw_invaders(step=step)
-          last_draw = time.time()
+        stepped = controller.maybe_step()
+        if c == -1 and stepped:
+          a.draw_invaders()
         elif c == ord('a'):
-          pos = a.draw_player(pos-1)
+          controller.pos -= 1
+          a.draw_player()
         elif c == ord('d'):
-          pos = a.draw_player(pos+1)
+          controller.pos += 1
+          a.draw_player()
         elif c == ord(' '):
-          a.start_shooting(pos)
+          a.start_shooting()
         elif c == ord('q'):
           break  # Exit the while loop
   except Exception as ex:
