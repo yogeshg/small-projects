@@ -4,11 +4,31 @@ from typing import List, Literal
 
 
 @dataclass
-class Hostile:
+class Point2D:
 
-    kind: Literal["hydra", "yeti", "shield"]
     y: int
     x: int
+
+    def collides(self, other: "Point2D", size: "Size2D"):
+        if not(other.y <= self.y < other.y + size.height):
+            return False
+        if not(other.x <= self.x < other.x + size.width):
+            return False
+        return True
+
+
+@dataclass
+class Size2D:
+
+    height: int
+    width: int
+
+
+
+@dataclass
+class Hostile(Point2D):
+
+    kind: Literal["hydra", "yeti", "shield"]
 
     _STARTING_HEALTH = {"hydra": 3, "yeti": 3, "shield": 10}
 
@@ -27,9 +47,8 @@ class Hostile:
 
 
 @dataclass
-class Projectile:
+class Projectile(Point2D):
 
-    x: int
     dy: int
 
 
@@ -40,8 +59,9 @@ class Controller:
 
     max_pos: int = 100
     min_pos: int = -100
-    bullet_range: int = 100
-    bullet_init: int = 0
+    bullet_start: int = 0
+    bullet_dy: int = 1
+    bullet_end: int = 100
     _hostiles: List[Hostile] = field(default_factory=list)
     _last_step: int = field(default_factory=time.time)
     _bullets: List[Projectile] = field(default_factory=list)
@@ -99,19 +119,35 @@ class Controller:
             yield (i, h.kind, h.y, h.x)
 
     def trigger_bullet(self):
-        self._bullets.append(Projectile(self.pos, self.bullet_init))
+        x = self.pos - self.min_pos
+        self._bullets.append(Projectile(x=x, y=self.bullet_start, dy=self.bullet_dy))
 
     def _step_bullets(self):
-        for i in range(len(self._bullets)):
-            self._bullets[i].dy -= 1
-        while len(self._bullets) and self._bullets[0].dy <= -self.bullet_range:
+        hits = []
+
+        for (i,b) in enumerate(self._bullets):
+            b.y += b.dy
+
+            for h in self._hostiles:
+                if not b.collides(h, h):
+                    continue
+                h.health -= 1
+                # TODO: if health is 0, pop hostile
+                hits.append(i)
+                break
+
+        for i in reversed(hits):
+            self._bullets.pop(i)
+
+        while len(self._bullets) and self._bullets[0].y == self.bullet_end:
             self._bullets.pop(0)
+
         # TODO: detect collisions with bbox of hostiles
         # pop projectiles, decrease health and may be pop hostiles
 
     def iter_bullets(self):
         for i in range(len(self._bullets)):
-            yield (i, self._bullets[i].x, self._bullets[i].dy)
+            yield (i, self._bullets[i].y, self._bullets[i].x)
 
     def decrement_pos(self):
         self.pos -= 1

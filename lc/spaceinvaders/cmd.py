@@ -43,8 +43,9 @@ class App:
         max_pos = (max_pos) // 2
         self.ct.max_pos = max_pos
         self.ct.min_pos = min_pos
-        self.ct.bullet_range = self.H - 2
-        self.ct.bullet_init = -2
+        self.ct.bullet_start = self.H - 2
+        self.ct.bullet_dy = -1
+        self.ct.bullet_end = 2
 
         vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
         vstack.add(height=2, name="feedback zone")
@@ -70,8 +71,8 @@ class App:
 
     def draw_bullets(self):
         self._bullets_zone.clear()
-        for _, x, dy in self.ct.iter_bullets():
-            self._bullets_zone.addstr(self.H + dy - 1, x - self.ct.min_pos, ".")
+        for _, y, x in self.ct.iter_bullets():
+            self._bullets_zone.addstr(y, x, ".")
         self._bullets_zone.overlay(self._feedback_zone)
         self._bullets_zone.overlay(self._invaders_zone)
         self._bullets_zone.overlay(self._player_zone)
