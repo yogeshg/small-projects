@@ -25,6 +25,7 @@ class App:
     curses.noecho() # turn off automatic echoing of keys to the screen
     curses.cbreak() # react to keys instantly, without requiring the Enter key to be pressed
     self.stdscr.keypad(True) # handle cursor keys or navigation keys
+    curses.curs_set(0) # Set the cursor state to invisible (0)
 
 
   def start_zones(self):
@@ -112,17 +113,17 @@ def main():
       last_draw = time.time()
       while True:
         c = a._feedback_zone.getch()
-        if c == -1:
-          if time.time() > last_draw + a.INVADER_FREQ:
-            step += 1
-            a.draw_invaders(step=step)
-            last_draw = time.time()
-          continue
-        if c == ord('a'):
+        if c == -1 and time.time() > last_draw + a.INVADER_FREQ:
+          step += 1
+          a.draw_invaders(step=step)
+          last_draw = time.time()
+        elif c == ord('a'):
           pos = a.draw_player(pos-1)
-        if c == ord('d'):
+        elif c == ord('d'):
           pos = a.draw_player(pos+1)
-        if c == ord('q'):
+        elif c == ord(' '):
+          a.start_shooting(pos)
+        elif c == ord('q'):
           break  # Exit the while loop
   except Exception as ex:
     print(f"app saw exception: {ex}")
