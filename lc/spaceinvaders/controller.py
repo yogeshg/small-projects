@@ -50,4 +50,4 @@ class Controller:
     def increment_pos(self):
         self.pos += 1
         if self.pos >= self.max_pos:
-            self.pos = self.max_pos-1
+            self.pos = self.max_pos - 1
