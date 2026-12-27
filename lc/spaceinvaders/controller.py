@@ -63,6 +63,9 @@ class Controller:
     bullet_start: int = 0
     bullet_dy: int = 1
     bullet_end: int = 100
+    x_min: int = 0
+    x_max: int = 200
+    finish_y: int = 30
     _hostiles: List[Hostile] = field(default_factory=list)
     _last_step: int = field(default_factory=time.time)
     _bullets: List[Projectile] = field(default_factory=list)
@@ -86,6 +89,15 @@ class Controller:
             self.spawn_hostile("yeti", 8, i * 6)
         for i in range(8):
             self.spawn_hostile("shield", 31, 2 + i * 10)
+
+    @property
+    def status(self) -> Literal["game_on", "won", "lost"]:
+        if len(list(x for x in self._hostiles if x.kind != "shield")) == 0:
+            return "won"
+        for h in self._hostiles:
+            if h.y + h.height == self.finish_y:
+                return "lost"
+        return "game_on"
 
     def spawn_hostile(self, kind: Literal["hydra", "yeti", "shield"], start_y, start_x):
         h = Hostile(kind=kind, y=start_y, x=start_x)

@@ -2,6 +2,7 @@ import curses
 import sys
 from dataclasses import dataclass
 import traceback
+import time
 
 from views import VerticalStack, draw
 from sprites import (
@@ -59,9 +60,13 @@ class App:
         max_pos = (max_pos) // 2
         self.ct.max_pos = max_pos
         self.ct.min_pos = min_pos
-        self.ct.bullet_start = self.H - 2
+        self.ct.bullet_start = self.H - 3
         self.ct.bullet_dy = -1
         self.ct.bullet_end = 2
+
+        self.ct.x_min = 0
+        self.ct.x_max = self.W
+        self.ct.finish_y = 30 - 2
 
         vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
         vstack.add(height=2, name="feedback zone")
@@ -84,6 +89,7 @@ class App:
         self._feedback_zone.refresh()
         self._invaders_zone.refresh()
         self._player_zone.refresh()
+        self.stdscr.refresh()
 
     def draw_bullets(self):
         self._bullets_zone.clear()
@@ -104,6 +110,7 @@ class App:
             idx = int((1 - pct) * len(self._SPRITES_BY_HEALTH[kind]))
             sprite = self._SPRITES_BY_HEALTH[kind][idx]
             draw(sprite, self._invaders_zone, y, x)
+        self._invaders_zone.addstr(self.ct.finish_y + 1, 0, "=" * 80)
 
     def draw_feedback(self):
         y = self.W - 10
@@ -126,17 +133,21 @@ def main():
             a.render()
             while True:
                 input_char = a._feedback_zone.getch()
-                stepped = ct.maybe_step()
-                if input_char == ord("a"):
+                game_on = ct.status == "game_on"
+                stepped = ct.maybe_step() if game_on else False
+                if input_char == ord("q"):
+                    break  # Exit the while loop
+                elif not game_on:
+                    a._feedback_zone.addstr(0, 0, ct.status)
+                    a._feedback_zone.refresh()
+                elif input_char == ord("a"):
                     ct.decrement_pos()
                 elif input_char == ord("d"):
                     ct.increment_pos()
-                elif input_char == ord(" "):
+                elif game_on and input_char == ord(" "):
                     ct.trigger_bullet()
                 elif stepped:
                     pass
-                elif input_char == ord("q"):
-                    break  # Exit the while loop
                 else:  # no useful input_char or time step
                     continue  # do not process further
                 a.render()
