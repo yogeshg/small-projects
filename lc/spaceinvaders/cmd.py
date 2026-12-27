@@ -52,14 +52,12 @@ class App:
 
         vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
         vstack.add(height=2, name="feedback zone")
-        vstack.add(height=30, name="invader zone")
-        vstack.add(height=4, name="shield zone")
+        vstack.add(height=34, name="invader zone")
         vstack.add(height=3, name="player zone")
 
         (
             self._feedback_zone,
             self._invaders_zone,
-            self._shield_zone,
             self._player_zone,
         ) = vstack.stack
 
@@ -68,12 +66,10 @@ class App:
     def render(self):
         self.draw_feedback()
         self.draw_invaders()
-        self.draw_shield()
         self.draw_player()
         self.draw_bullets()
         self._feedback_zone.refresh()
         self._invaders_zone.refresh()
-        self._shield_zone.refresh()
         self._player_zone.refresh()
 
     def draw_bullets(self):
@@ -82,41 +78,21 @@ class App:
             self._bullets_zone.addstr(self.H + dy - 1, x - self.ct.min_pos, ".")
         self._bullets_zone.overlay(self._feedback_zone)
         self._bullets_zone.overlay(self._invaders_zone)
-        self._bullets_zone.overlay(self._shield_zone)
         self._bullets_zone.overlay(self._player_zone)
 
     def draw_player(self):
         self._player_zone.clear()
         draw(PLAYER, self._player_zone, 0, self.ct.pos - self.ct.min_pos)
 
-    def draw_shield(self):
-        self._shield_zone.clear()
-        num_shields = self.W // (2 * SHIELD.width)
-        shield_row = SHIELD
-        for _ in range(num_shields - 1):
-            shield_row = shield_row.rcat(SHIELD.lpad(SHIELD.width - 1))
-        shield_row = shield_row.lpad((self.W - shield_row.width) // 2)
-        shield_row = shield_row.rpad(self.W - shield_row.width)
-        draw(shield_row, self._shield_zone, 0, 0)
-
     def draw_invaders(self):
         self._invaders_zone.clear()
         for (i, kind, y, x) in self.ct.iter_hostiles():
-            if kind == "shield":
-                continue
             sprite = self._SPRITES[kind]
             draw(sprite, self._invaders_zone, y, x)
 
     def draw_feedback(self):
         y = self.W - 10
         self._feedback_zone.addstr(0, y, f"{self.ct.step:10}")
-
-    def _step_to_dydx(self, step):
-        num_double_rows = step // 60
-        step = step % 60
-        if step < 30:
-            return num_double_rows * 2, step
-        return 1 + num_double_rows * 2, 60 - step
 
     def shutdown(self):
         # end application

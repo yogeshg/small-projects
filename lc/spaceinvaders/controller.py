@@ -75,7 +75,7 @@ class Controller:
         for i in range(8):
             self.spawn_hostile("yeti", 8, i*6)
         for i in range(8):
-            self.spawn_hostile("shield", 32, 2 + i*10)
+            self.spawn_hostile("shield", 31, 2 + i*10)
 
     def spawn_hostile(self, kind: Literal["hydra", "yeti", "shield"], start_y, start_x):
         h = Hostile(kind=kind, y=start_y,x=start_x)
