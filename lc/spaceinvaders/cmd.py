@@ -13,6 +13,12 @@ class App:
 
     ct: Controller
 
+    _SPRITES = {
+        "hydra": HYDRA,
+        "yeti": YETI,
+        "shield": SHIELD
+    }
+
     def __enter__(self):
         self.startup()
         self.start_zones()
@@ -95,19 +101,11 @@ class App:
 
     def draw_invaders(self):
         self._invaders_zone.clear()
-        hydra_row = Sprite.empty(height=5, width=1)
-        for _ in range(8):
-            hydra_row = hydra_row.rcat(HYDRA, pad=1)
-        hydra_row = hydra_row.rcat(Sprite.empty(height=5, width=1))
-
-        yeti_row = Sprite.empty(height=5, width=1)
-        for _ in range(8):
-            yeti_row = yeti_row.rcat(YETI, pad=1)
-        yeti_row = yeti_row.rcat(Sprite.empty(height=5, width=1))
-
-        dy, dx = self._step_to_dydx(self.ct.step)
-        draw(hydra_row, self._invaders_zone, 1 + dy, dx)
-        draw(yeti_row, self._invaders_zone, 7 + dy, dx)
+        for (i, kind, y, x) in self.ct.iter_hostiles():
+            if kind == "shield":
+                continue
+            sprite = self._SPRITES[kind]
+            draw(sprite, self._invaders_zone, y, x)
 
     def draw_feedback(self):
         y = self.W - 10
@@ -130,6 +128,7 @@ class App:
 
 def main():
     ct = Controller(step=0, pos=0)
+    ct.init_hostiles()
     try:
         with App(ct=ct) as a:
             a._feedback_zone.nodelay(True)
