@@ -58,19 +58,20 @@ class App:
         self._bullets_zone = curses.newwin(self.H, self.W, 0, 0)
 
     def render(self):
-        self._invaders_zone.clear()
         self.draw_feedback()
         self.draw_invaders()
         self.draw_shield()
         self.draw_player()
         self.draw_bullets()
         self._invaders_zone.refresh()
+        self._shield_zone.refresh()
 
     def draw_bullets(self):
         self._bullets_zone.clear()
         for _, x, dy in self.ct.iter_bullets():
             self._bullets_zone.addstr(self.H + dy - 1, x - self.ct.min_pos, ".")
         self._bullets_zone.overlay(self._invaders_zone)
+        self._bullets_zone.overlay(self._shield_zone)
 
     def draw_player(self):
         self._player_zone.clear()
@@ -86,9 +87,9 @@ class App:
         shield_row = shield_row.lpad((self.W - shield_row.width) // 2)
         shield_row = shield_row.rpad(self.W - shield_row.width)
         draw(shield_row, self._shield_zone, 0, 0)
-        self._shield_zone.refresh()
 
     def draw_invaders(self):
+        self._invaders_zone.clear()
         hydra_row = Sprite.empty(height=5, width=1)
         for _ in range(8):
             hydra_row = hydra_row.rcat(HYDRA, pad=1)

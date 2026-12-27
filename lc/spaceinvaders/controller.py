@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 import time
-from typing import List, Tuple
+from typing import List
 
 
 @dataclass
@@ -32,7 +32,7 @@ class Controller:
     def _step_bullets(self):
         for i in range(len(self._bullet_x)):
             self._bullet_dy[i] -= 1
-        while len(self._bullet_x) and self._bullet_dy[0] < -80:
+        while len(self._bullet_x) and self._bullet_dy[0] <= -40:
             self._bullet_x.pop(0)
             self._bullet_dy.pop(0)
 
