@@ -10,9 +10,9 @@ class Point2D:
     x: int
 
     def collides(self, other: "Point2D", size: "Size2D"):
-        if not(other.y <= self.y < other.y + size.height):
+        if not (other.y <= self.y < other.y + size.height):
             return False
-        if not(other.x <= self.x < other.x + size.width):
+        if not (other.x <= self.x < other.x + size.width):
             return False
         return True
 
@@ -22,7 +22,6 @@ class Size2D:
 
     height: int
     width: int
-
 
 
 @dataclass
@@ -125,14 +124,15 @@ class Controller:
     def _step_bullets(self):
         hits = []
 
-        for (i,b) in enumerate(self._bullets):
+        for i, b in enumerate(self._bullets):
             b.y += b.dy
 
-            for h in self._hostiles:
+            for j, h in enumerate(self._hostiles):
                 if not b.collides(h, h):
                     continue
                 h.health -= 1
-                # TODO: if health is 0, pop hostile
+                if h.health == 0:
+                    self._hostiles.pop(j)
                 hits.append(i)
                 break
 
@@ -141,9 +141,6 @@ class Controller:
 
         while len(self._bullets) and self._bullets[0].y == self.bullet_end:
             self._bullets.pop(0)
-
-        # TODO: detect collisions with bbox of hostiles
-        # pop projectiles, decrease health and may be pop hostiles
 
     def iter_bullets(self):
         for i in range(len(self._bullets)):
