@@ -2,6 +2,7 @@
 import curses
 from dataclasses import dataclass
 
+from sprites import Sprite
 
 @dataclass
 class VerticalStack:
@@ -22,3 +23,7 @@ class VerticalStack:
     self.height += height
     self.stack.append(zone)
 
+
+def draw(sprite: Sprite, window: curses.window, y: int, x: int):
+  for (i,row) in enumerate(sprite._arr):
+    window.addstr(y+i,x,row)

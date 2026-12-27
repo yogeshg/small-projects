@@ -3,7 +3,7 @@ import time
 import sys
 
 
-from views import VerticalStack
+from views import VerticalStack, draw
 from sprites import Sprite, BANSHEE, CERBERUS, HYDRA, YETI, PLAYER, SHIELD
 
 
@@ -51,9 +51,7 @@ class App:
       pos = min_pos
     if pos > max_pos:
       pos = max_pos
-    player = PLAYER.lpad(pos-min_pos).rpad(max_pos-pos)
-    for (i,row) in enumerate(player._arr):
-      self._player_zone.addstr(i,0,row)
+    draw(PLAYER, self._player_zone, 0, pos-min_pos)
     self._player_zone.refresh()
     return pos
 
@@ -65,8 +63,7 @@ class App:
       shield_row = shield_row.rcat(SHIELD.lpad(SHIELD.width-1))
     shield_row = shield_row.lpad((self.W - shield_row.width)//2)
     shield_row = shield_row.rpad(self.W - shield_row.width)
-    for (i,row) in enumerate(shield_row._arr):
-      self._shield_zone.addstr(i,0,row)
+    draw(shield_row, self._shield_zone, 0, 0)
     self._shield_zone.refresh()
 
   def draw_invaders(self, step:int):
@@ -82,10 +79,8 @@ class App:
     yeti_row = yeti_row.rcat(Sprite.empty(height=5, width=1))
 
     dy, dx = self._step_to_dydx(step)
-    for (i,row) in enumerate(hydra_row._arr):
-      self._invaders_zone.addstr(1+i+dy,0+dx,row)
-    for (i,row) in enumerate(yeti_row._arr):
-      self._invaders_zone.addstr(7+i+dy,0+dx,row)
+    draw(hydra_row, self._invaders_zone, 1+dy, dx)
+    draw(yeti_row, self._invaders_zone, 7+dy, dx)
     self._invaders_zone.refresh()
 
 
