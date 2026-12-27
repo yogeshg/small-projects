@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 import time
 from typing import List, Tuple
 
+
 @dataclass
 class Controller:
     step: int
@@ -39,12 +40,12 @@ class Controller:
         for i in range(len(self._bullet_x)):
             yield (i, self._bullet_x[i], self._bullet_dy[i])
 
-    def move_player_left(self):
+    def decrement_pos(self):
         self.pos -= 1
         if self.pos < self.min_pos:
             self.pos = self.min_pos
 
-    def move_player_right(self):
+    def increment_pos(self):
         self.pos += 1
         if self.pos > self.max_pos:
             self.pos = self.max_pos
