@@ -104,10 +104,8 @@ class Controller:
         self._hostiles.append(h)
 
     def _step_hostiles(self):
-        delta = 31
         deltaplus1 = 32
         deltaplus2 = 33
-        twodelta = 62
         twodeltaplus2 = 64
 
         step = (self.step - 1) % twodeltaplus2
