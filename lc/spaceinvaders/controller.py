@@ -84,9 +84,9 @@ class Controller:
 
     def init_hostiles(self):
         for i in range(8):
-            self.spawn_hostile("hydra", 2, i * 6)
+            self.spawn_hostile("hydra", 0, i * 6)
         for i in range(8):
-            self.spawn_hostile("yeti", 8, i * 6)
+            self.spawn_hostile("yeti", 6, i * 6)
         for i in range(8):
             self.spawn_hostile("shield", 31, 2 + i * 10)
 
@@ -138,7 +138,7 @@ class Controller:
             )
 
     def trigger_bullet(self):
-        x = self.pos - self.min_pos
+        x = self.pos - self.min_pos + 1
         self._bullets.append(Projectile(x=x, y=self.bullet_start, dy=self.bullet_dy))
 
     def _step_bullets(self):

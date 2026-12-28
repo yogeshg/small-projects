@@ -47,6 +47,9 @@ class App:
         curses.cbreak()  # react to keys instantly, without requiring the Enter key to be pressed
         self.stdscr.keypad(True)  # handle cursor keys or navigation keys
         curses.curs_set(0)  # Set the cursor state to invisible (0)
+        curses.start_color()
+        curses.init_pair(2, curses.COLOR_WHITE, curses.COLOR_BLUE)
+        curses.init_pair(3, curses.COLOR_BLACK, curses.COLOR_YELLOW)
 
     def start_zones(self):
         self.H, self.W = 40, 80
@@ -60,9 +63,9 @@ class App:
         max_pos = (max_pos) // 2
         self.ct.max_pos = max_pos
         self.ct.min_pos = min_pos
-        self.ct.bullet_start = self.H - 3
+        self.ct.bullet_start = self.H - 4
         self.ct.bullet_dy = -1
-        self.ct.bullet_end = 2
+        self.ct.bullet_end = 1
 
         self.ct.x_min = 0
         self.ct.x_max = self.W
@@ -78,6 +81,10 @@ class App:
             self._invaders_zone,
             self._player_zone,
         ) = vstack.stack
+        self._feedback_zone.bkgd(" ", curses.color_pair(3))
+        self._feedback_zone.refresh()
+        self._invaders_zone.bkgd(" ", curses.color_pair(2))
+        self._player_zone.bkgd(" ", curses.color_pair(2))
 
         self._bullets_zone = curses.newwin(self.H, self.W, 0, 0)
 
@@ -106,14 +113,15 @@ class App:
     def draw_invaders(self):
         self._invaders_zone.clear()
         for i, kind, y, x, pct in self.ct.iter_hostiles():
-            # sprite = self._SPRITES[kind]
             idx = int((1 - pct) * len(self._SPRITES_BY_HEALTH[kind]))
             sprite = self._SPRITES_BY_HEALTH[kind][idx]
             draw(sprite, self._invaders_zone, y, x)
 
     def draw_feedback(self):
-        y = self.W - 10
-        self._feedback_zone.addstr(0, y, f"{self.ct.score:10}")
+        y = self.W // 4
+        message = f"score: {self.ct.score:4}"
+        message = f"{message:>{self.W//2}}"
+        self._feedback_zone.addstr(0, y, message)
 
     def shutdown(self):
         # end application
@@ -137,7 +145,9 @@ def main():
                 if input_char == ord("q"):
                     break  # Exit the while loop
                 elif not game_on:
-                    a._feedback_zone.addstr(0, 0, ct.status)
+                    message = f"{ct.status:^{a.W//2}}".upper()
+                    attrs = curses.A_BLINK | curses.A_BOLD
+                    a._feedback_zone.addstr(1, a.W // 4, message, attrs)
                     a._feedback_zone.refresh()
                 elif input_char == ord("a"):
                     ct.decrement_pos()
