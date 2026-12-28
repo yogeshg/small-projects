@@ -64,7 +64,7 @@ def healthify(sprite: Sprite, mask: Sprite):
             for j in range(sprite.width):
                 if mask._arr[i][j] == c:
                     arr[i][j] = " "
-        res.append(Sprite("\n".join(("".join(row) for row in arr))))
+        res.append(Sprite("\n".join("".join(row) for row in arr)))
     return res
 
 

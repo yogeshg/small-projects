@@ -1,19 +1,19 @@
 import curses
 import sys
-from dataclasses import dataclass
 import traceback
+from dataclasses import dataclass
 
-from views import VerticalStack, draw
+from controller import Controller
 from sprites import (
     HYDRA,
-    YETI,
-    PLAYER,
     HYDRA_BY_HEALTH,
-    YETI_BY_HEALTH,
-    SHIELD_BY_HEALTH,
+    PLAYER,
     SHIELD,
+    SHIELD_BY_HEALTH,
+    YETI,
+    YETI_BY_HEALTH,
 )
-from controller import Controller
+from views import VerticalStack, draw
 
 
 @dataclass

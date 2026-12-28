@@ -1,6 +1,5 @@
 import curses
 from dataclasses import dataclass
-from typing import List
 
 from sprites import Sprite
 
@@ -14,7 +13,7 @@ class VerticalStack:
 
     def __post_init__(self):
         self.height = 0
-        self.stack: List[curses.window] = []
+        self.stack: list[curses.window] = []
 
     def add(self, *, height: int, name: str):
         zone = curses.newwin(

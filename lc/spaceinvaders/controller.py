@@ -1,6 +1,6 @@
-from dataclasses import dataclass, field
 import time
-from typing import List, Literal
+from dataclasses import dataclass, field
+from typing import Literal
 
 
 @dataclass
@@ -66,9 +66,9 @@ class Controller:
     x_min: int = 0
     x_max: int = 200
     finish_y: int = 30
-    _hostiles: List[Hostile] = field(default_factory=list)
+    _hostiles: list[Hostile] = field(default_factory=list)
     _last_step: float = field(default_factory=time.time)
-    _bullets: List[Projectile] = field(default_factory=list)
+    _bullets: list[Projectile] = field(default_factory=list)
 
     INVADER_FREQ = 0.1
 
@@ -166,8 +166,7 @@ class Controller:
 
     def decrement_pos(self):
         self.pos -= 1
-        if self.pos < self.min_pos:
-            self.pos = self.min_pos
+        self.pos = max(self.pos, self.min_pos)
 
     def increment_pos(self):
         self.pos += 1
