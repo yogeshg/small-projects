@@ -66,7 +66,7 @@ class App:
 
         self.ct.x_min = 0
         self.ct.x_max = self.W
-        self.ct.finish_y = 30 - 2
+        self.ct.finish_y = 30 - 1
 
         vstack = VerticalStack(width=self.W, start_y=0, start_x=0)
         vstack.add(height=2, name="feedback zone")
@@ -110,7 +110,6 @@ class App:
             idx = int((1 - pct) * len(self._SPRITES_BY_HEALTH[kind]))
             sprite = self._SPRITES_BY_HEALTH[kind][idx]
             draw(sprite, self._invaders_zone, y, x)
-        self._invaders_zone.addstr(self.ct.finish_y + 1, 0, "=" * 80)
 
     def draw_feedback(self):
         y = self.W - 10
