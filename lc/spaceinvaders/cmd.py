@@ -2,6 +2,7 @@ import curses
 import sys
 import traceback
 from dataclasses import dataclass
+from typing import ClassVar
 
 from controller import Controller
 from sprites import (
@@ -21,8 +22,8 @@ class App:
 
     ct: Controller
 
-    _SPRITES = {"hydra": HYDRA, "yeti": YETI, "shield": SHIELD}
-    _SPRITES_BY_HEALTH = {
+    _SPRITES: ClassVar[dict] = {"hydra": HYDRA, "yeti": YETI, "shield": SHIELD}
+    _SPRITES_BY_HEALTH: ClassVar[dict] = {
         "hydra": HYDRA_BY_HEALTH,
         "yeti": YETI_BY_HEALTH,
         "shield": SHIELD_BY_HEALTH,

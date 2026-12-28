@@ -1,6 +1,6 @@
 import time
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import ClassVar, Literal
 
 
 @dataclass
@@ -12,9 +12,7 @@ class Point2D:
     def collides(self, other: "Point2D", size: "Size2D"):
         if not (other.y <= self.y < other.y + size.height):
             return False
-        if not (other.x <= self.x < other.x + size.width):
-            return False
-        return True
+        return other.x <= self.x < other.x + size.width
 
 
 @dataclass
@@ -29,11 +27,11 @@ class Hostile(Point2D):
 
     kind: Literal["hydra", "yeti", "shield"]
 
-    _STARTING_HEALTH = {"hydra": 20, "yeti": 20, "shield": 50}
+    _STARTING_HEALTH: ClassVar[dict] = {"hydra": 20, "yeti": 20, "shield": 50}
 
-    _HEIGHTS = {"hydra": 3, "yeti": 3, "shield": 3}
+    _HEIGHTS: ClassVar[dict] = {"hydra": 3, "yeti": 3, "shield": 3}
 
-    _WIDTHS = {"hydra": 5, "yeti": 5, "shield": 5}
+    _WIDTHS: ClassVar[dict] = {"hydra": 5, "yeti": 5, "shield": 5}
 
     def __post_init__(self):
         self.health = self._STARTING_HEALTH[self.kind]
@@ -92,7 +90,7 @@ class Controller:
 
     @property
     def status(self) -> Literal["game_on", "won", "lost"]:
-        if len(list(x for x in self._hostiles if x.kind != "shield")) == 0:
+        if len([x for x in self._hostiles if x.kind != "shield"]) == 0:
             return "won"
         for h in self._hostiles:
             if h.y + h.height == self.finish_y:
