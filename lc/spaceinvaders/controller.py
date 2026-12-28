@@ -67,7 +67,7 @@ class Controller:
     x_max: int = 200
     finish_y: int = 30
     _hostiles: List[Hostile] = field(default_factory=list)
-    _last_step: int = field(default_factory=time.time)
+    _last_step: float = field(default_factory=time.time)
     _bullets: List[Projectile] = field(default_factory=list)
 
     INVADER_FREQ = 0.1

@@ -2,13 +2,9 @@ import curses
 import sys
 from dataclasses import dataclass
 import traceback
-import time
 
 from views import VerticalStack, draw
 from sprites import (
-    Sprite,
-    BANSHEE,
-    CERBERUS,
     HYDRA,
     YETI,
     PLAYER,
