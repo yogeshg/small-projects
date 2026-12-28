@@ -1,6 +1,4 @@
 import curses
-import sys
-import traceback
 from dataclasses import dataclass
 from typing import ClassVar
 
@@ -131,37 +129,31 @@ class App:
 def main():
     ct = Controller(step=0, pos=0)
     ct.init_hostiles()
-    try:
-        with App(ct=ct) as a:
-            a._feedback_zone.nodelay(True)
+    with App(ct=ct) as a:
+        a._feedback_zone.nodelay(True)
+        a.render()
+        while True:
+            input_char = a._feedback_zone.getch()
+            game_on = ct.status == "game_on"
+            stepped = ct.maybe_step() if game_on else False
+            if input_char == ord("q"):
+                break  # Exit the while loop
+            elif not game_on:
+                message = f"{ct.status:^{a.W//2}}".upper()
+                attrs = curses.A_BLINK | curses.A_BOLD
+                a._feedback_zone.addstr(1, a.W // 4, message, attrs)
+                a._feedback_zone.refresh()
+            elif input_char == ord("a"):
+                ct.decrement_pos()
+            elif input_char == ord("d"):
+                ct.increment_pos()
+            elif game_on and input_char == ord(" "):
+                ct.trigger_bullet()
+            elif stepped:
+                pass
+            else:  # no useful input_char or time step
+                continue  # do not process further
             a.render()
-            while True:
-                input_char = a._feedback_zone.getch()
-                game_on = ct.status == "game_on"
-                stepped = ct.maybe_step() if game_on else False
-                if input_char == ord("q"):
-                    break  # Exit the while loop
-                elif not game_on:
-                    message = f"{ct.status:^{a.W//2}}".upper()
-                    attrs = curses.A_BLINK | curses.A_BOLD
-                    a._feedback_zone.addstr(1, a.W // 4, message, attrs)
-                    a._feedback_zone.refresh()
-                elif input_char == ord("a"):
-                    ct.decrement_pos()
-                elif input_char == ord("d"):
-                    ct.increment_pos()
-                elif game_on and input_char == ord(" "):
-                    ct.trigger_bullet()
-                elif stepped:
-                    pass
-                else:  # no useful input_char or time step
-                    continue  # do not process further
-                a.render()
-    except Exception as ex:
-        print(f"app saw exception: {ex}")
-        traceback.print_exc()
-        sys.exit(1)
-    sys.exit(0)
 
 
 if __name__ == "__main__":
